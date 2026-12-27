@@ -63,6 +63,7 @@ data "aws_iam_policy_document" "boundary" {
       "config:StartConfigRulesEvaluation",
       "config:GetComplianceDetailsByConfigRule",
       "ssm:GetParameter",
+      "kms:Decrypt",
       "ssm:StartAutomationExecution",
       "ssm:GetAutomationExecution",
       "ec2:DescribeSecurityGroups",

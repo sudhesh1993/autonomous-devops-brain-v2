@@ -13,6 +13,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.7"
+    }
   }
 }
 
@@ -24,6 +28,11 @@ variable "account_id" {
 variable "region" {
   type    = string
   default = "ap-south-1"
+}
+
+variable "alert_email" {
+  type        = string
+  description = "Gets an email when the pipeline itself breaks. Kept out of Git."
 }
 
 provider "aws" {
@@ -44,6 +53,23 @@ module "foundation" {
   environment = "dev"
   account_id  = var.account_id
   region      = var.region
+}
+
+module "detection" {
+  source                   = "../../modules/detection"
+  environment              = "dev"
+  account_id               = var.account_id
+  region                   = var.region
+  permissions_boundary_arn = module.foundation.permissions_boundary_arn
+  alert_email              = var.alert_email
+}
+
+output "incidents_table" {
+  value = module.detection.incidents_table
+}
+
+output "demo_alarm" {
+  value = module.detection.demo_alarm
 }
 
 output "autonomy_parameter" {

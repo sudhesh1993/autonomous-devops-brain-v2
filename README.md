@@ -11,7 +11,7 @@ Version 1 proved the event pipeline. Version 2 fixes what was unsafe or unfinish
 A module is ticked only once it has run in AWS.
 
 - [x] 1. Foundation: remote state, autonomy switch, permissions boundary, CI checks
-- [ ] 2. Detection: AWS Config and CloudWatch alarms, EventBridge, SQS, Lambda, DynamoDB, Slack
+- [x] 2. Detection: AWS Config and CloudWatch alarms, EventBridge, SQS, Lambda, DynamoDB, Slack
 - [ ] 3. AI agent: Python, LangChain and Amazon Bedrock find the likely cause and pick a fix
 - [ ] 4. Decision engine: 90% confidence rule, allow list, risk rules, Slack approval
 - [ ] 5. Remediation: SSM runbooks and Terraform pull requests, verify and roll back
@@ -42,7 +42,36 @@ terraform apply tfplan
 
 Never destroy `bootstrap`: it holds the state for everything else.
 
+## Module 2: how it works
+
+```
+AWS Config rules ----+
+                     +--> EventBridge --> SQS --> Lambda --> DynamoDB
+CloudWatch alarms ---+                     |         |
+                                           |         +-----> Slack
+                                           +--> dead letter queue --> alarm --> email
+```
+
+One problem is one incident, even if AWS sends the event twice or out of order.
+The Slack webhook is stored in SSM as a SecureString and is never in Git or
+Terraform state:
+
+```bash
+read -rs WEBHOOK
+aws ssm put-parameter --region ap-south-1 --type SecureString \
+  --name /adb/dev/slack-webhook --value "$WEBHOOK"
+unset WEBHOOK
+```
+
+Run the Python tests, no AWS account needed:
+
+```bash
+pip install -r tests/requirements.txt
+pytest -q tests
+```
+
 ## Decisions
 
 - [001: Remote state](docs/adr/001-remote-state.md)
 - [002: Safety before autonomy](docs/adr/002-safety-before-autonomy.md)
+- [003: Event pipeline](docs/adr/003-event-pipeline.md)
