@@ -30,10 +30,26 @@ jobs:
 
       - name: Test
         run: |
-          terraform -chdir=modules/foundation init -input=false
-          terraform -chdir=modules/foundation test
+          for dir in modules/foundation modules/detection; do
+            terraform -chdir="$dir" init -input=false
+            terraform -chdir="$dir" test
+          done
 
       - name: Security scan
         run: |
           pip install checkov
           checkov -d . --framework terraform --compact --quiet
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Test
+        run: |
+          pip install -r tests/requirements.txt
+          pytest -q tests
