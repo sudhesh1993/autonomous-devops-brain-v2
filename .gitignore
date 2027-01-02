@@ -10,3 +10,4 @@ crash.log
 __pycache__/
 .venv/
 *.zip
+build/

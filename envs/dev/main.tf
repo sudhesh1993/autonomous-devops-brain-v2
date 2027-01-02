@@ -64,6 +64,19 @@ module "detection" {
   alert_email              = var.alert_email
 }
 
+module "diagnosis" {
+  source                   = "../../modules/diagnosis"
+  environment              = "dev"
+  account_id               = var.account_id
+  region                   = var.region
+  permissions_boundary_arn = module.foundation.permissions_boundary_arn
+  incidents_table          = module.detection.incidents_table
+  incidents_table_arn      = module.detection.incidents_table_arn
+  incidents_stream_arn     = module.detection.incidents_stream_arn
+  slack_parameter          = module.detection.slack_parameter
+  health_topic_arn         = module.detection.health_topic_arn
+}
+
 output "incidents_table" {
   value = module.detection.incidents_table
 }

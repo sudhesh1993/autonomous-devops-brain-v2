@@ -1,0 +1,3 @@
+-r ../modules/diagnosis/requirements.txt
+moto[dynamodb,ssm]
+pytest

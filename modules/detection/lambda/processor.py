@@ -100,7 +100,7 @@ def open_incident(signal):
             "last_event_time = :time, last_event_id = :event, #src = :source, "
             "#rule = :rule, resource_id = :resource, resource_type = :kind, "
             "#region = :region, summary = :summary "
-            "REMOVE resolved_at, expires_at, notified_status"
+            "REMOVE resolved_at, expires_at, notified_status, diagnosis, diagnosis_notified"
         ),
         condition="attribute_not_exists(signal_key) OR (#s = :resolved AND last_event_time < :time)",
         names={"#s": "status", "#src": "source", "#rule": "rule", "#region": "region"},

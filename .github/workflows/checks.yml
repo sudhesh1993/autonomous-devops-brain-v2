@@ -30,7 +30,7 @@ jobs:
 
       - name: Test
         run: |
-          for dir in modules/foundation modules/detection; do
+          for dir in modules/foundation modules/detection modules/diagnosis; do
             terraform -chdir="$dir" init -input=false
             terraform -chdir="$dir" test
           done

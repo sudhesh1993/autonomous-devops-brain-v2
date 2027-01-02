@@ -70,8 +70,24 @@ pip install -r tests/requirements.txt
 pytest -q tests
 ```
 
+## Module 3: how it works
+
+```
+New incident --> DynamoDB stream --> Lambda: LangChain agent <--> Claude on Bedrock
+                                       |  reads: resource settings, recent changes
+                                       +--> diagnosis saved, sent to Slack
+```
+
+The agent only advises. It has no permission to change any resource.
+
+```bash
+scripts/build-layer.sh                # build the LangChain layer before you deploy
+python evals/run.py                   # score the real model on known cases
+```
+
 ## Decisions
 
 - [001: Remote state](docs/adr/001-remote-state.md)
 - [002: Safety before autonomy](docs/adr/002-safety-before-autonomy.md)
 - [003: Event pipeline](docs/adr/003-event-pipeline.md)
+- [004: AI agent](docs/adr/004-ai-agent.md)
